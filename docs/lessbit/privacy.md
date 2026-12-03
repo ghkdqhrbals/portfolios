@@ -31,7 +31,7 @@ Google describes its retention practices for advertising data in its [data reten
 
 ## Children
 
-Lessbit does not knowingly collect information from anyone, including children.
+Parents or guardians with questions about advertising data relating to a child can contact us through the Lessbit support page.
 
 ## Changes
 
@@ -66,6 +66,10 @@ Lessbit은 iPhone에서 사용 시간을 관리하는 앱입니다. 계정 가�
 ## 보관 및 삭제
 
 광고 데이터의 보관 기간은 [Google의 데이터 보관 정책](https://policies.google.com/technologies/retention?hl=ko)에서 확인할 수 있습니다. 디톡스 기록은 기기에 최대 400일간 보관됩니다. 앱을 삭제하면 Lessbit의 로컬 데이터를 제거할 수 있으며, iOS 설정에서 Screen Time 권한을 취소할 수 있습니다.
+
+## 어린이의 개인정보
+
+자녀의 광고 관련 데이터에 대해 문의하려는 보호자는 Lessbit 지원 페이지를 이용해 주세요.
 
 ## 문의
 
