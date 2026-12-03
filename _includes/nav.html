@@ -40,11 +40,13 @@
 {%- endcomment -%}
 
 {%- unless title_pages == empty -%}
-    {%- assign unsorted_pages = title_pages
-      | where_exp: "item", "item.parent == nil" 
-      | where_exp: "item", "item.nav_exclude == true or item.nav_visible == false" -%}
+  {%- assign root_pages = title_pages | where_exp: "item", "item.parent == nil" -%}
+  {%- assign visible_root_pages = root_pages
+        | where_exp: "item", "item.nav_exclude != true"
+        | where_exp: "item", "item.nav_visible != false" -%}
+  {%- assign unsorted_pages_size = root_pages.size | minus: visible_root_pages.size -%}
   {%- assign title_pages_size = title_pages.size -%}
-  {%- assign unsorted_pages_percent = unsorted_pages.size
+  {%- assign unsorted_pages_percent = unsorted_pages_size
         | times: 100 | divided_by: title_pages_size -%}
   {%- if unsorted_pages_percent > 50 -%}
     {%- assign sorted_pages = "" | split: "" -%}
