@@ -6,7 +6,7 @@ Parameters via page front matter:
 {% endcomment %}
 {% assign per_page = page.per_page | default: 20 %}
 {% assign page_number = page.page_number | default: 1 %}
-{% assign all_docs = site.pages | where_exp: "p","p.path contains 'docs/' and p.date" | sort: 'date' | reverse %}
+{% assign all_docs = site.pages | where_exp: "p","p.path contains 'docs/'" | where_exp: "p","p.date" | sort: 'date' | reverse %}
 {% assign total_pages = all_docs.size | divided_by: per_page %}
 {% assign remainder = all_docs.size | modulo: per_page %}
 {% if remainder > 0 %}{% assign total_pages = total_pages | plus: 1 %}{% endif %}

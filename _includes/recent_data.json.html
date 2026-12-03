@@ -1,5 +1,5 @@
 {% comment %}Recent docs dataset. Undated docs are excluded from the recent index.{% endcomment %}
-{% assign docs_all = site.pages | where_exp: 'p','p.path contains "docs/" and p.date' | sort: 'date' | reverse %}
+{% assign docs_all = site.pages | where_exp: 'p','p.path contains "docs/"' | where_exp: 'p','p.date' | sort: 'date' | reverse %}
 <template id="recent-data">[
 {% for p in docs_all %}
 {% assign summary = p.summary | default: p.description | default: p.content | strip_html | normalize_whitespace | truncate: 360 %}
