@@ -9,13 +9,14 @@ export async function onRequest(context) {
     ? url.pathname.slice(legacyPrefix.length) || '/'
     : url.pathname;
 
-  // Do not retrieve cached assets for withdrawn portfolio URLs.
+  // Check withdrawn URLs before Pages can serve a cached asset.
   const isRemovedPortfolio =
     targetPath === '/portfolio' ||
     targetPath.startsWith('/portfolio/') ||
     targetPath === '/assets/portfolio' ||
     targetPath.startsWith('/assets/portfolio/');
-  if (isRemovedPortfolio) {
+  const isHiddenPost = /^\/docs\/Java\/(?:55|56)(?:\/index\.html|\.html|\/)?$/.test(targetPath);
+  if (isRemovedPortfolio || isHiddenPost) {
     return new Response('Not found', {
       status: 404,
       headers: {
