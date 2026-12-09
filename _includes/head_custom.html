@@ -34,6 +34,7 @@
 	/* Table style */
 	.main-content table {font-size:14px;}
 	.main-content table th {background:#f3f4f6;font-weight:600;}
+
 	/* Utility badge */
 	.badge {display:inline-block;background:#2563eb;color:#fff;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:500;letter-spacing:.4px;}
 	/* Site header alignment tweak */
@@ -266,7 +267,7 @@
 	/* nav-list item 경계선 */
 	.side-bar .nav-list > .nav-list-item {position:relative;}
 	.side-bar .nav-list > .nav-list-item + .nav-list-item {margin-top:2px;}
-	.side-bar .nav-list > .nav-list-item > .nav-list-link {border-radius:6px;padding:6px 12px;line-height:1.3;}
+	.side-bar .nav-list > .nav-list-item > .nav-list-link {border-radius:0;padding:6px 12px;line-height:1.3;}
 	.side-bar .nav-list > .nav-list-item > .nav-list-link:hover {background:#f3f4f6;}
 	/* 첫/마지막 그룹 안쪽 패딩 정돈 */
 	.side-bar nav.site-nav {padding-top:6px;padding-bottom:14px;}
@@ -275,7 +276,7 @@
 	/* active 강조 */
 	.side-bar .nav-list .nav-list-item.active > .nav-list-link {background:#eaf2ff;color:#0f3e8c;font-weight:600;}
 	/* external link 아이콘 있는 행도 동일 패딩 */
-	.side-bar .nav-list-item.external > .nav-list-link {padding:6px 12px;border-radius:6px;}
+	.side-bar .nav-list-item.external > .nav-list-link {padding:6px 12px;}
 	/* 스크롤 시 카테고리 헤더 배경 살짝 고정 */
 	.side-bar .nav-category {background:linear-gradient(#fff,#fff) padding-box;}
 	/* 구분 감각 강화: 카테고리 바로 아래 첫 리스트 상단 얇은 라인 */
@@ -465,12 +466,13 @@
 
 	html[data-theme="dark"] {
 		color-scheme: dark;
+		--page-background:#191919;
 		--heading-accent:#cbd5e1;
 	}
 	html[data-theme="dark"] body,
 	html[data-theme="dark"] .main,
 	html[data-theme="dark"] #main-content-wrap {
-		background:#191919 !important;
+		background:var(--page-background) !important;
 		color:#dddddd !important;
 	}
 	html[data-theme="dark"] .site-header,
@@ -484,7 +486,7 @@
 		color:#343434 !important;
 	}
 	html[data-theme="dark"] .main-header {
-		background:#191919 !important;
+		background:var(--page-background) !important;
 		border-top:0 !important;
 		border-bottom:0 !important;
 		box-shadow:none !important;
@@ -559,7 +561,8 @@
 	}
 	html[data-theme="dark"] .side-bar .site-title,
 	html[data-theme="dark"] .brand-inline .site-title {color:#f2f2f2 !important;}
-	html[data-theme="dark"] .side-bar .site-title:hover {
+	html[data-theme="dark"] .side-bar .site-title:hover,
+	html[data-theme="dark"] .side-bar .site-title:focus-visible {
 		background:#2f2f2f !important;
 		background-image:none !important;
 		color:#f2f2f2 !important;
@@ -614,26 +617,26 @@
 	}
 
 	html[data-theme="dark"] .search-input {
-		background:#262626 !important;
+		background:var(--page-background) !important;
 		color:#f2f2f2 !important;
 		border-color:#343434 !important;
 	}
+	html[data-theme="dark"] .search-input-wrap {box-shadow:none;}
+	html[data-theme="dark"] .search-input:focus-visible {box-shadow:inset 0 -2px #8d96a1;}
 	html[data-theme="dark"] .search-input::placeholder {color:#a8a8a8 !important;}
 	html[data-theme="dark"] .search-results {
-		background:#202020 !important;
+		background:var(--page-background) !important;
 		border-color:#343434 !important;
 		box-shadow:0 16px 36px rgba(0,0,0,.36) !important;
 	}
 	html[data-theme="dark"].search-active .search-results {
-		background:#202020 !important;
+		background:var(--page-background) !important;
 		border-top-color:#343434 !important;
 	}
-	html[data-theme="dark"].search-active .search-results::before {
-		background:#202020 !important;
-	}
+	html[data-theme="dark"].search-active .search-results::before,
 	html[data-theme="dark"].search-active .search::before,
 	html[data-theme="dark"].search-active .search-input-wrap {
-		background:#202020 !important;
+		background:var(--page-background) !important;
 	}
 	html[data-theme="dark"] .search-result,
 	html[data-theme="dark"] .search-result-doc,
@@ -720,13 +723,13 @@
 <link rel="stylesheet" href="{{ '/assets/css/index.css' | relative_url }}">
 {% endif %}
 <style>
-	html[data-theme="dark"] .page-index .main-content a,
+	html[data-theme="dark"] .page-index .main-content a:where(:not(#recent-root a)),
 	html[data-theme="dark"] .page-cv .main-content a {
 		color:#cbd5e1 !important;
 		background:transparent !important;
 		border-bottom:none !important;
 	}
-	html[data-theme="dark"] .page-index .main-content a:hover,
+	html[data-theme="dark"] .page-index .main-content a:where(:not(#recent-root a)):hover,
 	html[data-theme="dark"] .page-cv .main-content a:hover {
 		color:#e5e7eb !important;
 		background:rgba(229,231,235,.06) !important;

@@ -1,0 +1,10 @@
+{% assign total_pages = include.docs.size | minus: 1 | divided_by: include.per_page | plus: 1 %}
+{% assign current = page.page_number | default: 1 %}
+{% if total_pages > 1 %}
+<nav id="recent-pagination" class="recent-pagination" aria-label="Recent posts pagination">
+  {% for number in (1..total_pages) %}
+    {% if number == 1 %}{% assign url = '/' %}{% else %}{% assign url = '/page/' | append: number | append: '/' %}{% endif %}
+    <a class="recent-page-btn" href="{{ url | relative_url }}" data-page="{{ number }}" aria-label="Page {{ number }}"{% if number == current %} aria-current="page"{% endif %}>{{ number }}</a>
+  {% endfor %}
+</nav>
+{% endif %}

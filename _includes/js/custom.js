@@ -317,127 +317,50 @@
 		});
 	}
 
-	function normalizeMetricPath(value){
-		let path=value || '/';
-		try { path=new URL(path, window.location.origin).pathname; } catch(e) {}
-		if(path==='/portfolios') return '/';
-		if(path.startsWith('/portfolios/')) return path.slice('/portfolios'.length);
-		return path.startsWith('/') ? path : '/' + path;
-	}
-
 	function initRecent(){
-		const root=document.getElementById('recent-root');
-		if(!root) return; // not index
-		const perPage=parseInt(root.getAttribute('data-per-page')||'20',10);
-		const list=document.getElementById('recent-list');
-		const pagination=document.getElementById('recent-pagination');
-		let data=[];
-		const tpl=document.getElementById('recent-data');
-		if(tpl){
-			try { data=JSON.parse(tpl.innerHTML.trim()||'[]'); } catch(e){ console.error('recent-data parse error',e); }
+		const root = document.getElementById('recent-root');
+		if (!root) return;
+		const list = root.querySelector('.recent-list');
+		const remaining = root.querySelector('#recent-remaining');
+		const pager = root.querySelector('.recent-pagination');
+		if (!remaining || !pager) return;
+		const entries = [...list.children, ...remaining.content.children];
+		const perPage = Number(root.dataset.perPage);
+		const links = [...pager.querySelectorAll('a[data-page]')];
+
+		for (const link of links) {
+			const target = new URL(location.href);
+			if (link.dataset.page === '1') target.searchParams.delete('page');
+			else target.searchParams.set('page', link.dataset.page);
+			link.href = target.href;
 		}
-		if(!data.length){ list.innerHTML='<div class="recent-empty">문서가 없습니다.</div>'; return; }
-		// sort again for safety
-		data.sort((a,b)=>{ if(a.date && b.date) return a.date < b.date ? 1 : -1; if(a.date && !b.date) return -1; if(!a.date && b.date) return 1; return (a.title||'').localeCompare(b.title||'', 'ko'); });
-		let currentPage=1; const total=data.length; const totalPages=Math.max(1, Math.ceil(total/perPage));
-		// Update total count
-		const totalCountEl=document.getElementById('total-count');
-		if(totalCountEl){ totalCountEl.textContent=total; }
-		function pageItems(page){
-			const start=(page-1)*perPage;
-			return data.slice(start, start+perPage);
+
+		function showPage(number){
+			const start = (number - 1) * perPage;
+			list.replaceChildren(...entries.slice(start, start + perPage));
+			for (const link of links) {
+				if (Number(link.dataset.page) === number) link.setAttribute('aria-current', 'page');
+				else link.removeAttribute('aria-current');
+			}
 		}
-		function escapeHtml(value){
-			return String(value || '')
-				.replace(/&/g, '&amp;')
-				.replace(/</g, '&lt;')
-				.replace(/>/g, '&gt;')
-				.replace(/"/g, '&quot;')
-				.replace(/'/g, '&#39;');
+		function currentPage(){
+			const number = Number(new URL(location.href).searchParams.get('page'));
+			return Number.isInteger(number) && number >= 1 && number <= links.length ? number : 1;
 		}
-		function renderTitle(value){
-			return escapeHtml(value).replace(/&lt;br\s*\/?&gt;/gi, '<br>');
-		}
-		function loadRecentMetrics(){
-			const links=Array.from(list.querySelectorAll('.r-title a'));
-			const paths=links.map(link=>normalizeMetricPath(link.href));
-			if(!paths.length) return;
-			fetch('/api/metrics?post_paths=' + encodeURIComponent(paths.join(',')), {headers:{Accept:'application/json'}})
-				.then(response=>{
-					if(!response.ok) throw new Error('recent metrics request failed: ' + response.status);
-					return response.json();
-				})
-				.then(payload=>{
-					const metrics=new Map((payload.items || []).map(item=>[normalizeMetricPath(item.post_path), item]));
-					links.forEach((link,index)=>{
-						const item=metrics.get(paths[index]);
-						const stats=link.parentElement.querySelector('.recent-stats');
-						if(!item || !stats) return;
-						stats.querySelector('.recent-stat--like').textContent=String(item.like_count || 0);
-						stats.querySelector('.recent-stat--comment').textContent=String(item.comment_count || 0);
-					});
-				})
-				.catch(error=>console.warn(error.message));
-		}
-		function renderPage(page){
-			currentPage=Math.min(Math.max(1, page), totalPages);
-			const frag=document.createDocumentFragment();
-			pageItems(currentPage).forEach(it=>{
-				const li=document.createElement('li');
-				const dateStr = (it.date || '').replace(/-/g, '.');
-				const title = it.title||'(제목없음)';
-				const filename = title;
-				const summary = (it.summary || '').trim();
-				const image = (it.image || '').trim();
-				let imageUrl = '';
-				if(image) imageUrl = resolvePageAsset(image, it.url);
-				
-				if(imageUrl) li.classList.add('recent-list-item--with-image');
-				li.innerHTML = 
-					'<span class="r-date">' + escapeHtml(dateStr) + '</span>' +
-					'<span class="r-title"><a href="'+ encodeURI(it.url) +'">' + renderTitle(filename) + '</a>' +
-						(summary ? '<span class="r-summary">' + escapeHtml(summary) + '</span>' : '') +
-						'<span class="recent-stats" aria-label="게시물 반응"><span class="recent-stat recent-stat--like" aria-label="좋아요">…</span><span class="recent-stat recent-stat--comment" aria-label="댓글">…</span></span>' +
-					'</span>' +
-					(imageUrl ? '<img class="r-image" src="' + escapeHtml(imageUrl) + '" alt="" loading="lazy">' : '');
-				frag.appendChild(li);
-			});
-			list.innerHTML='';
-			list.appendChild(frag);
-			renderPagination();
-			loadRecentMetrics();
-		}
-		function paginationWindow(){
-			if(totalPages<=10) return Array.from({length:totalPages}, (_,i)=>i+1);
-			const pages=[1];
-			const start=Math.max(2, currentPage-2);
-			const end=Math.min(totalPages-1, currentPage+2);
-			if(start>2) pages.push('ellipsis-start');
-			for(let i=start;i<=end;i++) pages.push(i);
-			if(end<totalPages-1) pages.push('ellipsis-end');
-			pages.push(totalPages);
-			return pages;
-		}
-		function renderPagination(){
-			if(!pagination) return;
-			if(totalPages<=1){ pagination.innerHTML=''; pagination.style.display='none'; return; }
-			pagination.style.display='flex';
-			pagination.innerHTML=paginationWindow().map(item=>{
-				if(typeof item==='string') return '<span class="recent-page-ellipsis" aria-hidden="true">...</span>';
-				const active=item===currentPage;
-				return '<button type="button" class="recent-page-btn' + (active ? ' active' : '') + '" data-page="' + item + '" aria-label="Page ' + item + '"' + (active ? ' aria-current="page"' : '') + '>' + item + '</button>';
-			}).join('');
-		}
-		if(pagination){
-			pagination.addEventListener('click', e=>{
-				const target=e.target;
-				if(!target || !target.getAttribute) return;
-				const page=Number.parseInt(target.getAttribute('data-page')||'',10);
-				if(!Number.isFinite(page)) return;
-				renderPage(page);
-			});
-		}
-		renderPage(1);
+		pager.addEventListener('click', event => {
+			const link = event.target.closest('a[data-page]');
+			if (!link || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+			event.preventDefault();
+			const number = Number(link.dataset.page);
+			if (number !== currentPage()) {
+				history.pushState(null, '', link.href);
+				showPage(number);
+			}
+			root.querySelector('.recent-heading').focus();
+			root.scrollIntoView({block: 'start'});
+		});
+		window.addEventListener('popstate', () => showPage(currentPage()));
+		showPage(currentPage());
 	}
 
 	document.addEventListener('DOMContentLoaded', function(){initThemeToggle();initTranslation();addLangBadges();/* reading time 제거 */initRecent();normalizeContentImages();initContentIndex();ensurePrintableHyperlinks();});

@@ -1,0 +1,87 @@
+---
+---
+#guestbook {
+  --ink: #1b1b1b;
+  --muted: #636363;
+  --line: #c9c9c9;
+  --paper: #fff;
+  --surface: #f5f5f5;
+  container-type: inline-size;
+  width: 100%;
+  max-width: 64rem;
+  margin: 0 auto 4rem;
+  color: var(--ink);
+  font-size: 15px;
+  &, *, *::before, *::after { box-sizing: border-box; }
+  ::selection { color: var(--paper); background: var(--ink); }
+
+  h1 { padding: 0; border: 0; color: var(--ink) !important; }
+  h1 {
+    margin: .3rem 0 clamp(1.5rem, 4vw, 2.75rem);
+    font-size: clamp(2.5rem, 5vw, 4.1rem) !important;
+    font-weight: 720; line-height: 1.08; letter-spacing: -.065em;
+  }
+  h1::after { display: none; }
+
+  .guestbook-layout { display: grid; align-items: start; gap: 2.5rem; }
+  .guestbook-write, .guestbook-feed { min-width: 0; }
+  #guestbook-compose, .guestbook-editor {
+    display: grid;
+    gap: 1.25rem;
+    padding: 1rem 0 0;
+    border-top: 2px solid var(--ink);
+  }
+  label { display: grid; min-width: 0; gap: .3rem; color: var(--ink); font-size: .81rem; font-weight: 650; }
+  input, textarea {
+    display: block; width: 100%; min-width: 0;
+    margin: 0; border: 0; border-radius: 0; background: transparent;
+    caret-color: currentColor; color: var(--ink); font: inherit; font-size: 1rem; font-weight: 400;
+  }
+  input { height: 2.5rem; padding: .3rem 0; border-bottom: 1px solid var(--line); }
+  textarea {
+    min-height: 7.2rem; padding: .7rem .85rem; border: 1px solid var(--line);
+    background: var(--surface); line-height: 1.65; resize: vertical;
+  }
+  input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+  .guestbook-identity { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; align-items: end; gap: .85rem; }
+  .guestbook-message { padding-top: .2rem; }
+  small, time { color: var(--muted); font-size: .8rem; }
+  button { appearance: none; padding: .35rem 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+  button[type="submit"] {
+    min-height: 2.5rem; padding: .4rem .95rem; border: 1px solid var(--muted);
+    border-radius: 3px; background: transparent; color: var(--ink); font-size: .875rem; font-weight: 600;
+  }
+  button:hover { text-decoration: underline; }
+  button[type="submit"]:hover:enabled { border-color: var(--ink); background: var(--paper); text-decoration: none; }
+  button:disabled { opacity: .55; cursor: wait; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  #guestbook-status { margin: .65rem 0 0; font-size: .9rem; }
+  #guestbook-status:empty, .guestbook-editor small:empty, [hidden] { display: none !important; }
+
+  #guestbook-entries:not(:empty) { border-top: 2px solid var(--ink); }
+  time { font-variant-numeric: tabular-nums; }
+  .guestbook-entry { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: .6rem .75rem; padding: 1.3rem 0; border-bottom: 1px solid var(--line); }
+  .guestbook-entry header { display: flex; flex-wrap: wrap; gap: .15rem .65rem; align-items: baseline; overflow-wrap: anywhere; }
+  .guestbook-entry strong { font-size: .97rem; }
+  .guestbook-text { grid-column: 1 / -1; grid-row: 2; margin: 0; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .guestbook-actions { display: flex; gap: .7rem; align-items: center; }
+  .guestbook-entry > .guestbook-actions { grid-column: 2; grid-row: 1; }
+  .guestbook-actions [data-action], #guestbook-retry { font-size: .8rem; color: var(--muted); }
+  .guestbook-editor { grid-column: 1 / -1; margin-top: .25rem; }
+  #guestbook-pages { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .1rem; margin-top: 1.3rem; color: var(--muted); }
+  #guestbook-pages:empty { display: none; }
+  #guestbook-pages a { display: grid; place-items: center; min-width: 1.8rem; height: 2rem; border: 0 !important; border-radius: 0; background: transparent !important; color: var(--muted) !important; text-decoration: none; }
+  #guestbook-pages a:hover, #guestbook-pages a[aria-current] { text-decoration: underline; text-underline-offset: .3em; color: var(--ink) !important; }
+  #guestbook-pages a[aria-current] { font-weight: 700; }
+  @container (min-width: 43rem) {
+    .guestbook-layout { grid-template-columns: minmax(17rem, .85fr) minmax(0, 1.15fr); gap: 2rem; }
+  }
+  @media (max-width: 560px) {
+    input, textarea { font-size: 16px; }
+    .guestbook-identity { gap: .65rem; }
+    .guestbook-entry header { display: grid; }
+  }
+}
+html[data-theme="dark"] #guestbook {
+  --ink: #eee; --muted: #aaa; --line: #505050; --paper: #191919; --surface: #242424;
+}

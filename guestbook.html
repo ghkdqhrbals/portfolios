@@ -1,0 +1,47 @@
+---
+layout: default
+title: 방명록
+permalink: /guestbook/
+toc_sidebar: false
+---
+<section class="guestbook" id="guestbook">
+  <h1>방명록</h1>
+  <div class="guestbook-layout">
+    <div class="guestbook-write">
+      <form id="guestbook-compose" method="post">
+        <div class="guestbook-identity">
+          <label>name<input type="text" name="display_name" maxlength="40" autocomplete="nickname" placeholder="anonymous"></label>
+          <label>password<input type="password" name="password" autocomplete="new-password" minlength="4" maxlength="128" required placeholder="..."></label>
+          <button type="submit" disabled>등록</button>
+        </div>
+        <label class="guestbook-message">남길 말
+          <textarea name="body" rows="3" maxlength="2000" required placeholder="방명록에 한마디 남겨주세요."></textarea>
+        </label>
+      </form>
+      <noscript>방명록을 이용하려면 자바스크립트를 켜주세요.</noscript>
+      <p id="guestbook-status" role="status"></p>
+      <button id="guestbook-retry" type="button" hidden>다시 불러오기</button>
+    </div>
+    <section class="guestbook-feed" aria-label="방명록 글 목록">
+      <div id="guestbook-entries"></div>
+      <nav id="guestbook-pages" aria-label="방명록 페이지"></nav>
+    </section>
+  </div>
+  <template id="guestbook-entry">
+    <article class="guestbook-entry">
+      <header><strong></strong><time></time></header>
+      <p class="guestbook-text"></p>
+      <div class="guestbook-actions"><button type="button" data-action="edit">수정</button><button type="button" data-action="delete">삭제</button></div>
+    </article>
+  </template>
+  <template id="guestbook-editor">
+    <form class="guestbook-editor" method="post">
+      <label class="guestbook-edit-name">name <input type="text" name="display_name" maxlength="40" autocomplete="nickname" placeholder="anonymous"></label>
+      <label class="guestbook-edit-body">내용 수정<textarea name="body" rows="3" maxlength="2000" required></textarea></label>
+      <label>password <input type="password" name="password" autocomplete="current-password" minlength="4" maxlength="128" required placeholder="..."></label>
+      <div class="guestbook-actions"><button type="submit"></button><button type="button" data-action="cancel">취소</button></div>
+      <small role="status"></small>
+    </form>
+  </template>
+</section>
+<script defer src="{{ '/assets/js/guestbook.js' | relative_url }}"></script>

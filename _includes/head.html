@@ -68,5 +68,8 @@
 
   {% include head_custom.html %}
   {% include minstack_theme.html %}
+  {% if page.permalink == '/guestbook/' %}
+    <link rel="stylesheet" href="{{ '/assets/css/guestbook.css' | relative_url }}">
+  {% endif %}
 
 </head>

@@ -36,6 +36,11 @@ exclude:
    - .venv/
    - __pycache__/
    - gemfiles/
+   - guestbook.db
+   - commit.txt
+   - diff.txt
+   - functions/
+   - migrations/
    - Gemfile
    - Gemfile.lock
    - node_modules/

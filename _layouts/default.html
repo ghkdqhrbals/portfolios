@@ -2,11 +2,6 @@
 layout: table_wrappers
 ---
 
-{% assign should_show_comments = false %}
-{% if page.path contains 'docs/' %}
-  {% assign should_show_comments = true %}
-{% endif %}
-
 <!DOCTYPE html>
 
 <html lang="{{ site.lang | default: 'en-US' }}"
@@ -45,6 +40,9 @@ layout: table_wrappers
     <div id="main-content-wrap" class="main-content-wrap">
       {% include components/breadcrumbs.html %}
       <div id="main-content" class="main-content" role="main">
+        {% if page.thumbnail and page.archive_thumbnail %}
+          <img src="{{ page.archive_thumbnail | relative_url | escape }}" alt="" width="1200" height="600" style="display: block; width: 100%; max-height: 300px; object-fit: cover; object-position: center 70%; margin-bottom: 1.5rem;">
+        {% endif %}
         {% if page.translation_en %}
           <div class="translation-content" data-tl-content="ko">
             {% if site.heading_anchors != false %}
@@ -78,9 +76,6 @@ layout: table_wrappers
         {% endif %}
 
         {% include components/footer.html %}
-        {% if should_show_comments and site.baseurl == '' %}
-          {% include comments_widget.html %}
-        {% endif %}
 
       </div>
       {% unless page.toc_sidebar == false or page.url contains '/cv/' or page.title == 'About Me' %}

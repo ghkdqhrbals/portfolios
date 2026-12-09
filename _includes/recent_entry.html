@@ -1,0 +1,18 @@
+{% assign post = include.post %}
+{% assign note = post.summary | default: post.description | strip_html | strip %}
+<li class="archive-entry">
+  {% unless post.thumbnail == false %}
+    {% assign card_thumbnail = post.archive_thumbnail | default: '/assets/images/mountain-ridge.webp' %}
+    <div class="archive-art">
+      <img class="archive-thumbnail{% if post.thumbnail or post.image or post.archive_thumbnail == nil %} archive-cover{% endif %}" src="{{ card_thumbnail | relative_url | escape }}" alt="" width="480" height="300" loading="lazy" decoding="async">
+    </div>
+  {% endunless %}
+  <div class="r-title">
+    <div class="archive-byline">
+      {% if post.parent %}<span>{{ post.parent | strip_html | escape }}</span>{% endif %}
+      <time class="r-date" datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: '%Y.%m.%d' }}</time>
+    </div>
+    <a href="{{ post.url | relative_url | escape }}">{{ post.title | replace: '<br/>',' ' | replace: '<br />',' ' | replace: '<br>',' ' | strip_html | escape }}</a>
+    {% if note != empty %}<span class="r-summary">{{ note | escape }}</span>{% endif %}
+  </div>
+</li>

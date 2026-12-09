@@ -1,59 +1,23 @@
-{% comment %}
-Manual pagination for dated docs pages without custom plugin (GitHub Pages compatible).
-Parameters via page front matter:
-  page_number: current page (1-based)
-  per_page: override items per page (default 20)
-{% endcomment %}
-{% assign per_page = page.per_page | default: 20 %}
-{% assign page_number = page.page_number | default: 1 %}
-{% assign all_docs = site.pages | where_exp: "p","p.path contains 'docs/' and p.date" | sort: 'date' | reverse %}
-{% assign total_pages = all_docs.size | divided_by: per_page %}
-{% assign remainder = all_docs.size | modulo: per_page %}
-{% if remainder > 0 %}{% assign total_pages = total_pages | plus: 1 %}{% endif %}
-
-{% assign page_index = page_number | minus: 1 %}
-{% assign offset = per_page | times: page_index %}
-
-<div class="recent-posts">
-  <ul class="recent-posts-list">
-  {% for p in all_docs offset:offset limit:per_page %}
-    {% unless p.url == '/' %}
-    <li>
-      <span class="r-date">{{ p.date | date: '%Y-%m-%d' }}</span>
-      <span class="r-title">
-        <a href="{{ p.url | relative_url }}">{{ p.title }}</a>
-        {% assign summary = p.summary | default: p.description | default: p.content | strip_html | normalize_whitespace | truncate: 360 %}
-        {% if summary %}<span class="r-summary">{{ summary }}</span>{% endif %}
-      </span>
-    </li>
-    {% endunless %}
-  {% endfor %}
+{% assign recent_docs = site.pages | where_exp: 'p','p.path contains "docs/" and p.date' | sort: 'date' | reverse %}
+{% assign per_page = page.per_page | default: site.recent_docs_per_page | default: 20 %}
+{% assign page_num = page.page_number | default: 1 %}
+{% assign offset = page_num | minus: 1 | times: per_page %}
+<section id="recent-root" class="recent-root" data-per-page="{{ per_page }}" lang="{% if page.url == '/en/' %}en{% else %}ko{% endif %}" aria-labelledby="recent-posts">
+  <header class="recent-toolbar">
+    <h1 id="recent-posts" class="recent-heading" tabindex="-1">Recent Posts</h1>
+    <span class="recent-meta">{{ recent_docs.size }}{% if page.url == '/en/' %} posts{% else %}개의 글{% endif %}</span>
+  </header>
+  <ul id="recent-list" class="recent-list">
+    {% for post in recent_docs offset:offset limit:per_page %}
+      {% include recent_entry.html post=post %}
+    {% else %}
+      <li>{% if page.url == '/en/' %}No posts yet.{% else %}아직 등록된 글이 없습니다.{% endif %}</li>
+    {% endfor %}
   </ul>
-
-  {% if total_pages > 1 %}
-  <nav class="recent-pagination" aria-label="Recent posts pagination">
-    {% if page_number > 1 %}
-      {% assign prev_num = page_number | minus: 1 %}
-      {% if prev_num == 1 %}
-        <a class="pager prev" href="{{ '/' | relative_url }}">← Prev</a>
-      {% else %}
-        <a class="pager prev" href="{{ '/page/' | append: prev_num | append: '/' | relative_url }}">← Prev</a>
-      {% endif %}
-    {% endif %}
-    <span class="pages">
-      {% for i in (1..total_pages) %}
-        {% if i == 1 %}
-          {% assign pg_url = '/' %}
-        {% else %}
-          {% assign pg_url = '/page/' | append: i | append: '/' %}
-        {% endif %}
-        <a class="num{% if i == page_number %} active{% endif %}" href="{{ pg_url | relative_url }}">{{ i }}</a>
-      {% endfor %}
-    </span>
-    {% if page_number < total_pages %}
-      {% assign next_num = page_number | plus: 1 %}
-      <a class="pager next" href="{{ '/page/' | append: next_num | append: '/' | relative_url }}">Next →</a>
-    {% endif %}
-  </nav>
-  {% endif %}
-</div>
+  {% unless page.page_number %}
+  <template id="recent-remaining">
+    {% for post in recent_docs offset:per_page %}{% include recent_entry.html post=post %}{% endfor %}
+  </template>
+  {% endunless %}
+  {% include recent_pager.html docs=recent_docs per_page=per_page %}
+</section>
